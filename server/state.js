@@ -4,13 +4,17 @@
  * Each collection of the app's snapshot is stored in its own table, one row per
  * record. The full record is kept in `data` (jsonb); the other columns copy the
  * main fields so the tables are easy to read and query in the Neon console.
- * `app_meta.rev` is bumped on every save and gives optimistic concurrency:
+ * Everything lives in the `fsb` schema. `fsb.app_meta.rev` is bumped on every save and gives optimistic concurrency:
  * a save based on an older revision is refused with 409.
  *
  * `client` is anything with `query(text, params) -> { rows }` (pg or Neon Pool).
  */
 
-const T = (key, table, cols) => ({ key, table, cols })
+/* Own schema, so the bank's tables never clash with another app sharing the database. */
+export const SCHEMA = 'fsb'
+const META = `${SCHEMA}.app_meta`
+
+const T = (key, table, cols) => ({ key, table: `${SCHEMA}.${table}`, cols })
 const text = (field) => ({ type: 'text', expr: `e->>'${field}'` })
 const num = (field) => ({ type: 'numeric', expr: `(e->>'${field}')::numeric` })
 const bool = (field) => ({ type: 'boolean', expr: `(e->>'${field}')::boolean` })
@@ -72,7 +76,8 @@ export const MAX_BYTES = 3_000_000
 
 export function schemaSql() {
   const stmts = [
-    `CREATE TABLE IF NOT EXISTS app_meta (
+    `CREATE SCHEMA IF NOT EXISTS ${SCHEMA}`,
+    `CREATE TABLE IF NOT EXISTS ${META} (
       id int PRIMARY KEY,
       rev bigint NOT NULL DEFAULT 0,
       version int,
@@ -115,12 +120,12 @@ export function validate(data) {
 }
 
 export async function currentRev(client) {
-  const { rows } = await client.query('SELECT rev FROM app_meta WHERE id = 1')
+  const { rows } = await client.query(`SELECT rev FROM ${META} WHERE id = 1`)
   return rows.length ? Number(rows[0].rev) : 0
 }
 
 export async function readState(client) {
-  const { rows } = await client.query('SELECT rev, version, extra FROM app_meta WHERE id = 1')
+  const { rows } = await client.query(`SELECT rev, version, extra FROM ${META} WHERE id = 1`)
   if (!rows.length) return { rev: 0, data: null }
   const meta = rows[0]
   const data = { ...(meta.extra ?? {}), version: meta.version }
@@ -138,8 +143,8 @@ export async function readState(client) {
 export async function writeState(client, baseRev, data) {
   await client.query('BEGIN')
   try {
-    await client.query('INSERT INTO app_meta (id, rev) VALUES (1, 0) ON CONFLICT (id) DO NOTHING')
-    const { rows } = await client.query('SELECT rev FROM app_meta WHERE id = 1 FOR UPDATE')
+    await client.query(`INSERT INTO ${META} (id, rev) VALUES (1, 0) ON CONFLICT (id) DO NOTHING`)
+    const { rows } = await client.query(`SELECT rev FROM ${META} WHERE id = 1 FOR UPDATE`)
     if (Number(rows[0].rev) !== baseRev) {
       await client.query('ROLLBACK')
       return { ok: false, ...(await readState(client)) }
@@ -161,7 +166,7 @@ export async function writeState(client, baseRev, data) {
     }
 
     const done = await client.query(
-      'UPDATE app_meta SET rev = rev + 1, version = $1, extra = $2::jsonb, updated_at = now() WHERE id = 1 RETURNING rev',
+      `UPDATE ${META} SET rev = rev + 1, version = $1, extra = $2::jsonb, updated_at = now() WHERE id = 1 RETURNING rev`,
       [data.version, JSON.stringify(extra)],
     )
     await client.query('COMMIT')

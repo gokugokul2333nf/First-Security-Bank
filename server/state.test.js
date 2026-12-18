@@ -1,6 +1,6 @@
 import pg from 'pg'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
-import { handleState, TABLES } from './state.js'
+import { handleState, SCHEMA } from './state.js'
 import { createSeed } from '../src/lib/seed.js'
 
 /* Runs against a real Postgres when TEST_DATABASE_URL is set, e.g. postgres:///fsb_test */
@@ -10,7 +10,7 @@ const call = (req) => handleState(req, () => pool.connect())
 
 describe.skipIf(!url)('server state (Postgres)', () => {
   beforeEach(async () => {
-    for (const t of ['app_meta', ...TABLES.map((x) => x.table)]) await pool.query(`DROP TABLE IF EXISTS ${t}`)
+    await pool.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`)
   })
   afterAll(() => pool?.end())
 
@@ -30,10 +30,10 @@ describe.skipIf(!url)('server state (Postgres)', () => {
   it('fills readable columns', async () => {
     const seed = createSeed()
     await call({ method: 'PUT', body: { baseRev: 0, data: seed } })
-    const { rows } = await pool.query("SELECT user_name, balance_paise, status FROM account WHERE user_name = 'nanmalar'")
+    const { rows } = await pool.query("SELECT user_name, balance_paise, status FROM fsb.account WHERE user_name = 'nanmalar'")
     expect(rows[0].status).toBe('Active')
     expect(Number(rows[0].balance_paise)).toBe(seed.customers.find((c) => c.userName === 'nanmalar').balance)
-    const qa = await pool.query('SELECT count(*)::int AS n FROM qto_answer')
+    const qa = await pool.query('SELECT count(*)::int AS n FROM fsb.qto_answer')
     expect(qa.rows[0].n).toBe(seed.qa.length)
   })
 

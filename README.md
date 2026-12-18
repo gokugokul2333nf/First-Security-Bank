@@ -67,7 +67,7 @@ When the app is hosted, every browser shares one database instead of each keepin
 
 - `api/state.js` is a Vercel serverless function. It connects to Neon with `@neondatabase/serverless`
   using `DATABASE_URL` (the Vercel ↔ Neon integration sets this; prefixed names such as `NEON_DATABASE_URL` also work).
-- `server/state.js` creates the tables on first use and reads/writes them:
+- `server/state.js` creates the tables (in their own `fsb` schema) on first use and reads/writes them:
   `account`, `transactions`, `qto_answer`, `unanswered_query`, `bills`, `fraud_alerts`, plus `app_meta`
   (a revision number used so two people saving at once cannot overwrite each other).
 - `src/lib/sync.js` loads the shared data when the page opens, saves every change, and checks for other
