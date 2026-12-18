@@ -23,6 +23,8 @@ function readSession() {
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(readSession)
+  // Why the last session ended (e.g. the admin deactivated the account); shown once on the sign-in page.
+  const [notice, setNotice] = useState('')
 
   const save = useCallback((s) => {
     if (s) sessionStorage.setItem(KEY, JSON.stringify(s))
@@ -59,9 +61,23 @@ export function AuthProvider({ children }) {
     [save],
   )
 
-  const logout = useCallback(() => save(null), [save])
+  /**
+   * Ends the session. The route guards then send the person to the right sign-in page,
+   * which shows `reason` if given (navigating here as well would race the guard).
+   */
+  const logout = useCallback(
+    (reason = '') => {
+      setNotice(typeof reason === 'string' ? reason : '')
+      save(null)
+    },
+    [save],
+  )
+  const clearNotice = useCallback(() => setNotice(''), [])
 
-  const value = useMemo(() => ({ session, loginAdmin, loginUser, logout }), [session, loginAdmin, loginUser, logout])
+  const value = useMemo(
+    () => ({ session, notice, clearNotice, loginAdmin, loginUser, logout }),
+    [session, notice, clearNotice, loginAdmin, loginUser, logout],
+  )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

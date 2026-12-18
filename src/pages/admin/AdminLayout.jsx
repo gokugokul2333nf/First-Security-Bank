@@ -42,10 +42,9 @@ export default function AdminLayout() {
 
   useEffect(() => {
     if (!isAdminSessionValid(session)) {
-      navigate('/admin/login', { replace: true, state: { message: 'Your admin access has changed. Please sign in again.' } })
-      logout()
+      logout('Your admin access has changed. Please sign in again.')
     }
-  }, [db, session, logout, navigate])
+  }, [db, session, logout])
 
   const doLogout = () => {
     logout()

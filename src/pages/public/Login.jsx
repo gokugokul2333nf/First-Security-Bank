@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AlertCircle, ArrowLeft, ArrowRight, KeyRound, ShieldCheck, UserRound } from 'lucide-react'
 import Logo from '../../components/Logo.jsx'
@@ -23,13 +23,18 @@ const COPY = {
 }
 
 export default function Login({ mode }) {
-  const { session, loginAdmin, loginUser } = useAuth()
+  const { session, notice, clearNotice, loginAdmin, loginUser } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const copy = COPY[mode]
   const [form, setForm] = useState({ userName: '', password: '' })
   const [errors, setErrors] = useState({})
-  const [formError, setFormError] = useState(location.state?.message ?? '')
+  const [formError, setFormError] = useState(location.state?.message || notice || '')
+
+  // The notice is shown once; leaving and coming back shows a clean form.
+  useEffect(() => {
+    if (notice) clearNotice()
+  }, [notice, clearNotice])
 
   if (mode === 'admin' && isAdminSessionValid(session)) return <Navigate to="/admin" replace />
   if (mode === 'user' && session?.role === 'user') return <Navigate to="/app" replace />

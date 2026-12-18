@@ -157,10 +157,9 @@ export default function UserHome() {
   // If the admin deactivates or deletes this account, sign the customer out.
   useEffect(() => {
     if (!valid) {
-      navigate('/login', { replace: true, state: { message: 'Your session ended because your account is no longer active.' } })
-      logout()
+      logout('Your session ended because your account is no longer active.')
     }
-  }, [valid, logout, navigate])
+  }, [valid, logout])
 
   if (!valid) return null
 
