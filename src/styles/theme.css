@@ -1,0 +1,745 @@
+/*
+ * Soft finance-app skin (rounded white cards on a pale blue page, pill
+ * buttons, filled-pill tabs, tinted list rows). Loaded last so it refines the
+ * base styles without touching their layout.
+ */
+
+body {
+  font-size: 15px;
+  letter-spacing: 0.005em;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.eyebrow {
+  color: var(--navy-700);
+}
+
+/* ---------- buttons: pills with a soft blue glow ---------- */
+
+.btn {
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-weight: 700;
+  box-shadow: var(--glow);
+}
+
+.btn:hover {
+  box-shadow: 0 12px 26px -8px rgba(47, 91, 233, 0.65);
+}
+
+.btn-sm {
+  height: 34px;
+  padding: 0 15px;
+}
+
+.btn-lg {
+  height: 52px;
+  padding: 0 28px;
+}
+
+.btn-ghost {
+  --btn-bg: var(--navy-50);
+  --btn-fg: var(--navy-900);
+  --btn-border: transparent;
+  box-shadow: none;
+}
+
+.btn-ghost:hover {
+  --btn-bg: var(--navy-100);
+  --btn-border: transparent;
+  box-shadow: none;
+}
+
+.btn-accent {
+  --btn-bg: #ffffff;
+  --btn-fg: var(--navy-900);
+  --btn-border: #ffffff;
+  box-shadow: 0 10px 22px -10px rgba(10, 25, 80, 0.5);
+}
+
+.btn-accent:hover {
+  --btn-bg: var(--navy-50);
+  --btn-border: var(--navy-50);
+}
+
+.btn-danger {
+  box-shadow: 0 10px 22px -10px rgba(229, 72, 77, 0.6);
+}
+
+.icon-btn {
+  border-radius: 12px;
+}
+
+/* ---------- cards: borderless, very rounded, soft shadow ---------- */
+
+.card,
+.stat,
+.chat,
+.modal {
+  border: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.stat {
+  padding: 20px 22px;
+}
+
+.stat-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--navy-700);
+  box-shadow: 0 8px 18px -10px rgba(40, 70, 160, 0.45);
+}
+
+.stat-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.stat-grid > :nth-child(2) .stat-icon {
+  color: var(--success);
+}
+
+.stat-grid > :nth-child(3) .stat-icon {
+  color: var(--violet);
+}
+
+.stat-value {
+  font-weight: 800;
+}
+
+/* No divider under card titles, as in the reference screens. */
+.card-head {
+  border-bottom: 0;
+  padding-bottom: 10px;
+}
+
+.quick .quick-head {
+  padding: 0 4px;
+}
+
+/* ---------- inputs: filled, rounded ---------- */
+
+.input,
+.select,
+.textarea {
+  border-radius: 14px;
+  border-color: transparent;
+  background-color: var(--paper);
+}
+
+.input:hover,
+.select:hover,
+.textarea:hover {
+  border-color: var(--line-strong);
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: var(--navy-700);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 4px var(--navy-100);
+}
+
+/* ---------- tabs: active tab is a filled pill (Expenses | Income) ---------- */
+
+.segmented {
+  gap: 4px;
+  padding: 4px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.segmented button {
+  height: 34px;
+  padding: 0 18px;
+  font-weight: 700;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.segmented button:hover {
+  color: var(--navy-900);
+}
+
+.segmented button.on {
+  background: var(--navy-900);
+  color: #ffffff;
+  box-shadow: var(--glow);
+}
+
+.lang-switch {
+  background: var(--navy-50);
+}
+
+.lang-switch button.on {
+  background: var(--navy-900);
+  color: #ffffff;
+  box-shadow: var(--glow);
+}
+
+/* ---------- badges & tags ---------- */
+
+.tag {
+  background: var(--navy-50);
+  color: var(--navy-900);
+  font-weight: 700;
+}
+
+.badge-coral {
+  background: var(--navy-100);
+  color: var(--navy-900);
+}
+
+/* ---------- avatars & tables ---------- */
+
+.avatar {
+  border-radius: 14px;
+}
+
+.table th {
+  background: transparent;
+  letter-spacing: 0.06em;
+}
+
+.table tbody tr:hover td {
+  background: var(--navy-50);
+}
+
+/* ---------- top bars ---------- */
+
+.topbar,
+.user-top {
+  background: rgba(241, 245, 254, 0.86);
+  border-bottom-color: transparent;
+}
+
+.sidebar {
+  border-right: 0;
+  box-shadow: 8px 0 30px -24px rgba(40, 70, 160, 0.4);
+}
+
+.sidebar-nav a,
+.sidebar-foot button {
+  border-radius: 14px;
+}
+
+.sidebar-nav a.active {
+  background: var(--navy-900);
+  color: #ffffff;
+  box-shadow: var(--glow);
+}
+
+.sidebar-nav a.active svg {
+  color: #ffffff;
+}
+
+.sidebar-nav a.active::before {
+  display: none;
+}
+
+.sidebar-nav a.active .nav-count {
+  background: #ffffff;
+  color: var(--navy-900);
+}
+
+/* ---------- gradient banners ---------- */
+
+.welcome-band,
+.account-card {
+  background: linear-gradient(135deg, #5f8bff 0%, #2f5be9 55%, #2347c4 100%);
+  box-shadow: 0 22px 40px -22px rgba(47, 91, 233, 0.75);
+}
+
+.welcome-band {
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-band .eyebrow,
+.account-card .eyebrow {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* ---------- transaction rows (Activity screen) ---------- */
+
+.txn-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+
+.txn-icon.out {
+  background: var(--navy-50);
+  color: var(--navy-900);
+}
+
+.amount-debit {
+  color: var(--navy-900);
+}
+
+.amount-credit {
+  color: var(--success);
+}
+
+/* ---------- modal ---------- */
+
+.modal-backdrop {
+  background: rgba(24, 48, 125, 0.32);
+  backdrop-filter: blur(3px);
+}
+
+/* ---------- chat ---------- */
+
+.chat-head,
+.chat-input {
+  border-color: var(--line);
+}
+
+.chat-list {
+  background: #f7f9ff;
+}
+
+.bubble {
+  border-radius: 20px;
+}
+
+.msg-user .bubble {
+  background: linear-gradient(135deg, #4f7cff, #2f5be9);
+  border-bottom-right-radius: 6px;
+  box-shadow: 0 10px 20px -12px rgba(47, 91, 233, 0.7);
+}
+
+.msg-bot .bubble {
+  border: 0;
+  border-bottom-left-radius: 6px;
+  box-shadow: 0 6px 18px -12px rgba(40, 70, 160, 0.35);
+}
+
+.chip {
+  border: 0;
+  background: var(--navy-50);
+  color: var(--navy-900);
+  font-weight: 700;
+}
+
+.chip svg {
+  color: var(--navy-700);
+}
+
+.chip:hover {
+  background: var(--navy-900);
+  color: #ffffff;
+}
+
+.chip:hover svg {
+  color: #ffffff;
+}
+
+.rcard {
+  border-radius: 20px;
+  border-color: transparent;
+  box-shadow: 0 8px 22px -14px rgba(40, 70, 160, 0.4);
+}
+
+.rcard-balance {
+  background: linear-gradient(135deg, #5f8bff, #2f5be9);
+}
+
+.rcard-balance .rcard-label {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.rcard-label {
+  color: var(--navy-700);
+}
+
+.rcard-confirm {
+  border: 1.5px solid var(--navy-100);
+  background: #ffffff;
+}
+
+.chat-field {
+  border-color: transparent;
+  background: var(--paper);
+}
+
+.send {
+  box-shadow: var(--glow);
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 640px) {
+  .card,
+  .stat,
+  .chat,
+  .modal {
+    border-radius: 22px;
+  }
+}
+
+.send:disabled {
+  box-shadow: none;
+}
+
+/* ================= customer home ================= */
+
+.account-card {
+  padding: 24px 24px 20px;
+}
+
+.account-coins {
+  position: absolute;
+  right: -14px;
+  top: 64px;
+  width: 128px;
+  height: 128px;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 14px rgba(10, 25, 80, 0.35));
+}
+
+.account-card > :not(.account-coins) {
+  position: relative;
+  z-index: 1;
+}
+
+.account-foot {
+  border-top-color: rgba(255, 255, 255, 0.2);
+}
+
+.quick {
+  padding: 20px 18px 18px;
+}
+
+.quick-head {
+  padding: 0 4px;
+  border-bottom: 0;
+}
+
+.user-top .btn-ghost {
+  --btn-bg: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+
+.quick-grid {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px 6px;
+  margin-top: 16px;
+}
+
+.quick-grid button {
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.quick-grid button:hover {
+  background: none;
+  color: var(--navy-900);
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 10px 20px -12px rgba(40, 70, 160, 0.55), inset 0 0 0 1px var(--line);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.quick-grid button:hover .tile {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 24px -12px rgba(40, 70, 160, 0.6), inset 0 0 0 1px var(--navy-100);
+}
+
+.quick-grid .tile svg {
+  width: 24px;
+  height: 24px;
+}
+
+.tone-blue svg { color: #3d6cf5; }
+.tone-violet svg { color: var(--violet); }
+.tone-teal svg { color: var(--teal); }
+.tone-gold svg { color: #e59a12; }
+.tone-green svg { color: var(--success); }
+.tone-pink svg { color: #e0559a; }
+.tone-red svg { color: var(--red); }
+.tone-navy svg { color: var(--navy-950); }
+
+/* Bills: tinted rows with a filled icon square ("What are you saving for?") */
+
+.bill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 16px 16px;
+}
+
+.bill-list li {
+  padding: 10px 10px 10px 10px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--navy-50);
+}
+
+.bill-list li.is-paid {
+  background: var(--paper);
+}
+
+.bill-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--navy-900);
+  color: #ffffff;
+  box-shadow: var(--glow);
+}
+
+.bill-list li.is-paid .bill-icon {
+  background: #ffffff;
+  color: var(--muted);
+  box-shadow: none;
+}
+
+.bill-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.bill-list .btn-sm {
+  height: 32px;
+  padding: 0 14px;
+}
+
+/* Profile */
+
+.profile-btn {
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--navy-900);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: var(--glow);
+}
+
+.profile-list {
+  margin: 0;
+}
+
+.profile-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.profile-list dt {
+  color: var(--muted);
+}
+
+.profile-list dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.profile-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* Bottom navigation with a centre button (phones only) */
+
+.bottom-nav {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .hide-mobile {
+    display: none;
+  }
+
+  .profile-btn.show-mobile {
+    display: inline-grid;
+  }
+
+  .user-shell {
+    padding-bottom: 96px;
+  }
+
+  .user-grid[data-tab='home'] .chat,
+  .user-grid[data-tab='chat'] .user-aside {
+    display: none;
+  }
+
+  .user-aside {
+    order: 0;
+  }
+
+  .chat {
+    height: calc(100vh - 68px - 24px - 104px);
+    height: calc(100dvh - 68px - 24px - 104px);
+    min-height: 420px;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: end;
+    height: 74px;
+    padding: 0 10px calc(10px + env(safe-area-inset-bottom));
+    border-radius: 26px 26px 0 0;
+    background: #ffffff;
+    box-shadow: 0 -10px 30px -18px rgba(40, 70, 160, 0.45);
+  }
+
+  .bottom-nav button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .bottom-nav button svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .bottom-nav button.on {
+    color: var(--navy-900);
+  }
+
+  .bottom-nav .fab {
+    justify-self: center;
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    margin-bottom: 14px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #5f8bff, #2f5be9);
+    color: #ffffff;
+    box-shadow: 0 0 0 6px #ffffff, 0 14px 26px -8px rgba(47, 91, 233, 0.75);
+  }
+
+  .bottom-nav .fab svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .bottom-nav .fab.on {
+    background: linear-gradient(135deg, #2f5be9, #18307d);
+    color: #ffffff;
+  }
+}
+
+@media (max-width: 400px) {
+  .quick-grid .tile {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+  }
+  .account-coins {
+    width: 104px;
+    height: 104px;
+  }
+}
+
+/* ================= public site & sign-in ================= */
+
+.auth-aside,
+.section-dark,
+.mock-head {
+  background: linear-gradient(150deg, #5f8bff 0%, #2f5be9 55%, #2347c4 100%);
+}
+
+.site-footer {
+  background: #172a6b;
+}
+
+.mock-msg.user {
+  background: linear-gradient(135deg, #4f7cff, #2f5be9);
+}
+
+.mock,
+.offer,
+.feature,
+.step {
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+/* ================= logo ================= */
+
+.logo-mark {
+  flex: none;
+  border-radius: 12px;
+  box-shadow: 0 8px 16px -8px rgba(47, 91, 233, 0.7);
+}
+
+.logo-text strong {
+  font-weight: 800;
+  font-size: 18.5px;
+}
+
+.logo-text small {
+  margin-top: 4px;
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  color: var(--navy-700);
+}
+
+.logo-light .logo-mark {
+  border-radius: 12px;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35), 0 10px 18px -8px rgba(10, 25, 80, 0.6);
+}
+
+.logo-light .logo-text small {
+  color: rgba(255, 255, 255, 0.75);
+}
