@@ -2,7 +2,8 @@ import { useState } from 'react'
 import Modal from '../../components/Modal.jsx'
 import { PasswordField } from '../../components/Field.jsx'
 import { useToast } from '../../components/Toast.jsx'
-import { changePassword, PASSWORD_RULE } from '../../lib/db.js'
+import { PASSWORD_RULE } from '../../lib/db.js'
+import { changePassword } from '../../lib/sync.js'
 
 /** Lets a customer replace the password the admin set at registration. */
 export default function ChangePassword({ userId, onClose }) {
@@ -15,7 +16,7 @@ export default function ChangePassword({ userId, onClose }) {
     setErrors((er) => ({ ...er, [key]: undefined }))
   }
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault()
     const er = {}
     if (!form.current) er.current = 'Enter your current password.'
@@ -25,7 +26,7 @@ export default function ChangePassword({ userId, onClose }) {
       setErrors(er)
       return
     }
-    const res = changePassword(userId, form.current, form.next)
+    const res = await changePassword(userId, form.current, form.next)
     if (!res.ok) {
       setErrors({ [res.field]: res.error })
       return

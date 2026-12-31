@@ -65,14 +65,18 @@ needs a Tamil voice installed on the device.
 
 When the app is hosted, every browser shares one database instead of each keeping its own copy:
 
-- `api/state.js` is a Vercel serverless function. It connects to Neon with `@neondatabase/serverless`
+- The files in `api/` are Vercel serverless functions. They connect to Neon with `@neondatabase/serverless`
   using `DATABASE_URL` (the Vercel ↔ Neon integration sets this; prefixed names such as `NEON_DATABASE_URL` also work).
+- `api/session.js` signs people in and out. The browser gets a random token that is valid for 12 hours.
+- `api/state.js` answers only with that token. An admin gets everything except passwords; a customer gets their own
+  account and sends single actions (`server/ops.js`) that the server checks and carries out.
+- Passwords are stored hashed. An account that still has a plain password is converted the next time it signs in.
 - `server/state.js` creates the tables (in their own `fsb` schema) on first use and reads/writes them:
   `account`, `transactions`, `qto_answer`, `unanswered_query`, `bills`, `fraud_alerts`, plus `app_meta`
   (a revision number used so two people saving at once cannot overwrite each other).
-- `src/lib/sync.js` loads the shared data when the page opens, saves every change, and checks for other
+- `src/lib/sync.js` loads the shared data after sign-in, saves every change, and checks for other
   people's changes every 8 seconds while the tab is visible.
-- The first visit to an empty database fills it with the demo data.
+- The first sign-in on an empty database fills it with the demo data.
 - With plain `npm run dev` there is no `/api`, so the app keeps working on its own in the browser, as before.
 
 Run the database tests against a local Postgres:
@@ -81,4 +85,5 @@ Run the database tests against a local Postgres:
 createdb fsb_test && TEST_DATABASE_URL=postgres:///fsb_test npm test
 ```
 
-> Demo only: the whole snapshot, including demo passwords, is readable through `/api/state`. Don't put real customer data in it.
+> Demo only: the admin and demo passwords above are public. Set `FSB_ADMIN_PASSWORD` in Vercel to replace the
+> built-in admin password, and don't put real customer data in it.
