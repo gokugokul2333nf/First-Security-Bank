@@ -12,7 +12,7 @@ import './styles/app.css'
 import './styles/chat.css'
 import './styles/theme.css'
 import App from './App.jsx'
-import { AuthProvider } from './lib/auth.jsx'
+import { AuthProvider, readSession, storeSession } from './lib/auth.jsx'
 import { ToastProvider } from './components/Toast.jsx'
 import { startSync } from './lib/sync.js'
 
@@ -30,5 +30,8 @@ function render() {
   )
 }
 
-// Load the shared database first (max 6 s), so sign-in sees customers the admin just added.
-Promise.race([startSync(), new Promise((resolve) => setTimeout(resolve, 6000))]).then(render)
+// After a page reload, load the signed-in person's data first. Otherwise wait max 6 s for the server check.
+const saved = readSession()
+const started = startSync(saved).then(storeSession)
+if (saved?.token) started.then(render)
+else Promise.race([started, new Promise((resolve) => setTimeout(resolve, 6000))]).then(render)

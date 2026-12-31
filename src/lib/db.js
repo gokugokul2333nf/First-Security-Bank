@@ -11,6 +11,7 @@ import { assessTransfer } from './fraud.js'
 
 const KEY = 'fsb.db.v1'
 const hasStorage = typeof window !== 'undefined' && typeof window.localStorage !== 'undefined'
+let persisting = true
 
 export const TRANSFER_LIMIT = 200_000_00 // ₹2,00,000 per transfer
 /** Bill payments are confirmed by the biller a little after they are debited. */
@@ -84,7 +85,7 @@ function load() {
 }
 
 function persist(next) {
-  if (!hasStorage) return
+  if (!hasStorage || !persisting) return
   try {
     window.localStorage.setItem(KEY, JSON.stringify(next))
   } catch {
@@ -100,11 +101,33 @@ function emit() {
   listeners.forEach((l) => l())
 }
 
-function commit(next) {
+/** `op` names the change for a customer's session, which may not save the whole snapshot. */
+function commit(next, op) {
   state = next
   persist(next)
   emit()
-  commitListener?.(next)
+  commitListener?.(next, op)
+}
+
+/** With a shared database nothing is kept in this browser's storage. */
+export function stopPersisting() {
+  persisting = false
+  if (hasStorage) window.localStorage.removeItem(KEY)
+}
+
+/** Drops passwords from memory once the server has saved them. */
+export function forgetPasswords(saved) {
+  const sent = new Map(saved.customers.filter((c) => c.password).map((c) => [c.id, c.password]))
+  if (!sent.size) return
+  state = {
+    ...state,
+    customers: state.customers.map((c) => {
+      if (!c.password || c.password !== sent.get(c.id)) return c
+      const { password: _saved, ...rest } = c
+      return rest
+    }),
+  }
+  emit()
 }
 
 /** Lets the server sync (src/lib/sync.js) hear about every local write. */
@@ -294,7 +317,7 @@ export function setCardBlocked(accountNo, blocked) {
     customers: state.customers.map((c) =>
       c.accountNo === accountNo && !c.deleted ? { ...c, cardBlocked: blocked } : c,
     ),
-  })
+  }, { type: 'blockCard' })
 }
 
 /* ---------------------------- money ---------------------------- */
@@ -359,19 +382,18 @@ function alertFor(from, toAccount, amount, risk, action) {
 export function recordBlockedTransfer(fromAccount, toAccount, amount, risk) {
   const from = findCustomerByAccount(fromAccount)
   if (!from) return
-  commit({ ...state, alerts: [...state.alerts, alertFor(from, toAccount, amount, risk, 'blocked')] })
+  commit({ ...state, alerts: [...state.alerts, alertFor(from, toAccount, amount, risk, 'blocked')] }, { type: 'blockedTransfer', to: toAccount, amount })
 }
 
 export function reviewAlert(id) {
   commit({ ...state, alerts: state.alerts.map((a) => (a.id === id ? { ...a, reviewed: true } : a)) })
 }
 
-export function transfer(fromAccount, toAccount, amount, { note = '', risk = null } = {}) {
+export function transfer(fromAccount, toAccount, amount, { note = '', risk = null, ref = makeRef() } = {}) {
   const check = checkTransfer(fromAccount, toAccount, amount)
   if (!check.ok) return check
   const { from, to } = check
   const now = new Date().toISOString()
-  const ref = makeRef()
   const fromBalance = from.balance - amount
   const toBalance = to.balance + amount
   const label = note ? ` · ${note}` : ''
@@ -412,7 +434,7 @@ export function transfer(fromAccount, toAccount, amount, { note = '', risk = nul
       risk && (risk.level === 'medium' || risk.level === 'high')
         ? [...state.alerts, alertFor(from, to.accountNo, amount, risk, 'allowed')]
         : state.alerts,
-  })
+  }, { type: 'transfer', to: to.accountNo, amount, note, ref })
   return { ok: true, ref, amount, to, balance: fromBalance, date: now }
 }
 
@@ -439,12 +461,11 @@ export function checkBill(accountNo, billId, s = state) {
   return { ok: true, from, bill }
 }
 
-export function payBill(accountNo, billId) {
+export function payBill(accountNo, billId, ref = makeRef()) {
   const check = checkBill(accountNo, billId)
   if (!check.ok) return check
   const { from, bill } = check
   const now = new Date().toISOString()
-  const ref = makeRef()
   const balance = from.balance - bill.amount
   const debit = {
     id: uid('txn'),
@@ -464,7 +485,7 @@ export function payBill(accountNo, billId) {
     customers: state.customers.map((c) => (c.id === from.id ? { ...c, balance } : c)),
     transactions: [...state.transactions, debit],
     bills: state.bills.map((b) => (b.id === bill.id ? { ...b, status: 'Paid', paidAt: now, ref } : b)),
-  })
+  }, { type: 'payBill', billId: bill.id, ref })
   return { ok: true, ref, amount: bill.amount, bill, balance, date: now }
 }
 
@@ -524,7 +545,7 @@ export function logUnanswered(text, userName) {
         u.id === existing.id ? { ...u, count: u.count + 1, lastAt: now, userName } : u,
       )
     : [...state.unanswered, { id: uid('unq'), key, text: text.trim(), userName, count: 1, firstAt: now, lastAt: now, resolved: false }]
-  commit({ ...state, unanswered })
+  commit({ ...state, unanswered }, { type: 'unanswered', text: text.trim() })
 }
 
 export function resolveUnanswered(id) {

@@ -1,17 +1,21 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { ADMIN_ACCOUNT } from './seed.js'
 import { authenticateCustomer, getState } from './db.js'
+import { signIn, signOut } from './sync.js'
 
 /*
  * Session lives in sessionStorage, so closing the tab signs the user out.
  * Admin access: the built-in admin account, or any active customer with role "Admin".
  * Customer access: active customers with role "User".
+ * With a shared database the server checks the password (see sync.js); the
+ * checks below are for the local-only mode.
  */
 
 const KEY = 'fsb.session'
 const AuthContext = createContext(null)
 
-function readSession() {
+// eslint-disable-next-line react-refresh/only-export-components
+export function readSession() {
   try {
     const s = JSON.parse(sessionStorage.getItem(KEY))
     if (s && (s.role === 'admin' || s.role === 'user')) return s
@@ -21,19 +25,34 @@ function readSession() {
   return null
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
+export function storeSession(s) {
+  if (s) sessionStorage.setItem(KEY, JSON.stringify(s))
+  else sessionStorage.removeItem(KEY)
+}
+
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(readSession)
   // Why the last session ended (e.g. the admin deactivated the account); shown once on the sign-in page.
   const [notice, setNotice] = useState('')
 
   const save = useCallback((s) => {
-    if (s) sessionStorage.setItem(KEY, JSON.stringify(s))
-    else sessionStorage.removeItem(KEY)
+    storeSession(s)
     setSession(s)
   }, [])
 
+  // Runs after the signed-in pages are gone, so they never see the emptied data.
+  useEffect(() => {
+    if (!session) signOut()
+  }, [session])
+
   const loginAdmin = useCallback(
-    (userName, password) => {
+    async (userName, password) => {
+      const shared = await signIn('admin', userName, password)
+      if (shared) {
+        if (shared.ok) save(shared.session)
+        return shared
+      }
       const u = userName.trim().toLowerCase()
       if (u === ADMIN_ACCOUNT.userName && password === ADMIN_ACCOUNT.password) {
         save({ role: 'admin', userId: 'admin', name: ADMIN_ACCOUNT.name })
@@ -51,7 +70,12 @@ export function AuthProvider({ children }) {
   )
 
   const loginUser = useCallback(
-    (userName, password) => {
+    async (userName, password) => {
+      const shared = await signIn('user', userName, password)
+      if (shared) {
+        if (shared.ok) save(shared.session)
+        return shared
+      }
       const res = authenticateCustomer(userName, password)
       if (!res.ok) return res
       if (res.customer.role !== 'User') return { ok: false, error: 'Admin accounts must sign in from the admin login.' }
@@ -73,6 +97,13 @@ export function AuthProvider({ children }) {
     [save],
   )
   const clearNotice = useCallback(() => setNotice(''), [])
+
+  // The server ended the session (expired, account closed, password changed elsewhere).
+  useEffect(() => {
+    const onEnded = (e) => logout(e.detail)
+    window.addEventListener('fsb:session-ended', onEnded)
+    return () => window.removeEventListener('fsb:session-ended', onEnded)
+  }, [logout])
 
   const value = useMemo(
     () => ({ session, notice, clearNotice, loginAdmin, loginUser, logout }),

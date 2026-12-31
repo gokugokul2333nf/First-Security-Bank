@@ -29,6 +29,7 @@ export default function Login({ mode }) {
   const copy = COPY[mode]
   const [form, setForm] = useState({ userName: '', password: '' })
   const [errors, setErrors] = useState({})
+  const [busy, setBusy] = useState(false)
   const [formError, setFormError] = useState(location.state?.message || notice || '')
 
   // The notice is shown once; leaving and coming back shows a clean form.
@@ -36,8 +37,10 @@ export default function Login({ mode }) {
     if (notice) clearNotice()
   }, [notice, clearNotice])
 
-  if (mode === 'admin' && isAdminSessionValid(session)) return <Navigate to="/admin" replace />
-  if (mode === 'user' && session?.role === 'user') return <Navigate to="/app" replace />
+  const from = location.state?.from
+  const home = mode === 'admin' ? (from?.startsWith('/admin') ? from : '/admin') : '/app'
+  if (mode === 'admin' && isAdminSessionValid(session)) return <Navigate to={home} replace />
+  if (mode === 'user' && session?.role === 'user') return <Navigate to={home} replace />
 
   const set = (k) => (e) => {
     setForm((f) => ({ ...f, [k]: e.target.value }))
@@ -45,20 +48,22 @@ export default function Login({ mode }) {
     setFormError('')
   }
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
+    if (busy) return
     const errs = {}
     if (!form.userName.trim()) errs.userName = 'Enter your user name'
     if (!form.password) errs.password = 'Enter your password'
     setErrors(errs)
     if (Object.keys(errs).length) return
-    const res = mode === 'admin' ? loginAdmin(form.userName, form.password) : loginUser(form.userName, form.password)
+    setBusy(true)
+    const res = await (mode === 'admin' ? loginAdmin : loginUser)(form.userName, form.password)
+    setBusy(false)
     if (!res.ok) {
       setFormError(res.error)
       return
     }
-    const from = location.state?.from
-    navigate(mode === 'admin' ? (from?.startsWith('/admin') ? from : '/admin') : '/app', { replace: true })
+    navigate(home, { replace: true })
   }
 
   const fillDemo = ([u, p]) => {
@@ -122,7 +127,7 @@ export default function Login({ mode }) {
               autoComplete="current-password"
               placeholder="Your password"
             />
-            <button type="submit" className="btn btn-lg btn-block">
+            <button type="submit" className="btn btn-lg btn-block" disabled={busy}>
               Sign in <ArrowRight />
             </button>
           </form>
